@@ -1,0 +1,44 @@
+﻿{% extends 'expenses/base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    <a href="{% url 'group_summary' group.id %}" class="btn btn-secondary">&larr; Back to Summary</a>
+</div>
+
+<div class="card">
+    <h1 style="margin-bottom: 24px;">{{ group.name }} - Payment History</h1>
+    
+    {% if transactions %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #edf2f7; color: #4a5568;">
+                    <th style="padding: 12px;">Date</th>
+                    <th style="padding: 12px;">Payer</th>
+                    <th style="padding: 12px;">Payee</th>
+                    <th style="padding: 12px;">Amount</th>
+                    <th style="padding: 12px;">Method</th>
+                    <th style="padding: 12px;">Transaction ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in transactions %}
+                <tr style="border-bottom: 1px solid #edf2f7; color: #2d3748;">
+                    <td style="padding: 12px;">{{ txn.created_at|date:"M d, Y H:i" }}</td>
+                    <td style="padding: 12px; font-weight: 600;">{{ txn.settlement.payer.name }}</td>
+                    <td style="padding: 12px; font-weight: 600;">{{ txn.settlement.payee.name }}</td>
+                    <td style="padding: 12px; font-weight: 700; color: #2f855a;">₹{{ txn.paid_amount }}</td>
+                    <td style="padding: 12px;"><span class="badge" style="background: #e2e8f0; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">{{ txn.payment_method }}</span></td>
+                    <td style="padding: 12px; color: #718096; font-family: monospace;">{{ txn.transaction_id }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: #718096;">
+        <p>No confirmed payments found for this group.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card" style="width: 100%; max-width: 450px; text-align: center; padding: 50px;">
+        <h1
+            style="background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;">
+            Create Account</h1>
+        <p style="color: #6b7280; margin-bottom: 30px;">Join to manage your group expenses</p>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group" style="text-align: left;">
+                {{ field }}
+                {% if field.errors %}
+                <ul style="color: var(--danger-color); font-size: 0.8rem; padding-left: 20px; margin-top: 5px;">
+                    {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; padding: 16px; font-size: 1.1rem; margin-top: 10px;">
+                Sign Up
+            </button>
+        </form>
+        <div style="margin-top: 20px; font-size: 0.9rem; color: #6b7280;">
+            Already have an account? <a href="{% url 'login' %}"
+                style="color: var(--primary-color); text-decoration: none; font-weight: 500;">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

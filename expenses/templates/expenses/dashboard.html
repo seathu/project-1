@@ -1,0 +1,157 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>Your Groups</h1>
+    <button id="createGroupBtn" class="btn btn-primary">+ Create Group</button>
+</div>
+
+<div class="group-grid">
+    {% for group in groups %}
+    <div class="card group-card">
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h2>{{ group.name }}</h2>
+                    <p>{{ group.members.count }} Members</p>
+                </div>
+                <form action="{% url 'delete_group' group.id %}" method="post"
+                    onsubmit="return confirm('Delete this group? This cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit"
+                        style="background: none; border: none; color: #9ca3af; cursor: pointer; transition: color 0.2s;"
+                        onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#9ca3af'"
+                        title="Delete Group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div style="margin-top: 24px;">
+            <a href="{% url 'group_summary' group.id %}" class="btn btn-primary"
+                style="width: 100%; text-align: center; display: flex; justify-content: center;">View Full Summary
+                &rarr;</a>
+            <div style="margin-top: 20px;">
+                <strong style="color: #6b7280; font-size: 0.9rem; text-transform: uppercase;">Quick Access
+                    Members:</strong>
+                <ul class="member-list">
+                    {% for member in group.members.all %}
+                    <li class="member-item {% if forloop.counter > 3 %}group-{{ group.id }}-hidden d-none{% endif %}">
+                        <span style="font-weight: 500;">{{ member.name }}</span>
+                        <a href="{% url 'member_expenses' member.id %}"
+                            style="font-size: 0.85rem; color: var(--primary-color); font-weight: 600;">Record
+                            Expense</a>
+                    </li>
+                    {% endfor %}
+                    {% if group.members.count > 3 %}
+                    <li id="show-more-{{ group.id }}" onclick="toggleMembers('{{ group.id }}')"
+                        style="cursor: pointer; color: #667eea; font-weight: 600; padding: 12px; text-align: center; list-style: none;">
+                        ...and {{ group.members.count|add:"-3" }} more
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No groups yet. Create one to get started!</p>
+    {% endfor %}
+</div>
+
+<!-- Create Group Modal -->
+<div id="groupModal" class="modal">
+    <div class="modal-content">
+        <h2>Create New Group</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Group Name</label>
+                <input type="text" name="group_name" class="form-input" required>
+            </div>
+            <h3>Members</h3>
+            <div id="membersContainer">
+                <div class="form-group member-inputs"
+                    style="padding: 10px; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb; margin-bottom: 10px;">
+                    <input type="text" name="members" placeholder="Name" class="form-input" required
+                        style="margin-bottom: 5px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="text" name="phones" placeholder="Phone (Optional)" class="form-input"
+                            style="font-size: 0.9em;">
+                        <input type="text" name="payments" placeholder="UPI / Payment Info (Optional)"
+                            class="form-input" style="font-size: 0.9em;">
+                    </div>
+                </div>
+            </div>
+            <button type="button" id="addMemberBtn" class="btn btn-secondary"
+                style="width: 100%; margin-bottom: 10px;">+ Add Another Member</button>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="button" id="closeModalBtn" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create Group</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const modal = document.getElementById('groupModal');
+    const btn = document.getElementById('createGroupBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+
+    const addMemberBtn = document.getElementById('addMemberBtn');
+    const membersContainer = document.getElementById('membersContainer');
+
+    if (btn) {
+        btn.onclick = function () {
+            modal.classList.add('active');
+        }
+    }
+
+    if (addMemberBtn) {
+        addMemberBtn.onclick = function () {
+            const div = document.createElement('div');
+            div.className = 'form-group member-inputs';
+            div.style.cssText = 'padding: 10px; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb; margin-bottom: 10px;';
+            div.innerHTML = `
+                <input type="text" name="members" placeholder="Name" class="form-input" required style="margin-bottom: 5px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="text" name="phones" placeholder="Phone (Optional)" class="form-input" style="font-size: 0.9em;">
+                    <input type="text" name="payments" placeholder="UPI / Payment Info (Optional)" class="form-input" style="font-size: 0.9em;">
+                </div>
+            `;
+            membersContainer.appendChild(div);
+        }
+    }
+
+    if (closeBtn) {
+        closeBtn.onclick = function () {
+            modal.classList.remove('active');
+        }
+    }
+
+    window.onclick = function (event) {
+        if (event.target == modal) {
+            modal.classList.remove('active');
+        }
+    }
+
+    function toggleMembers(groupId) {
+        const hiddenMembers = document.querySelectorAll(`.group-${groupId}-hidden`);
+        const moreBtn = document.getElementById(`show-more-${groupId}`);
+
+        hiddenMembers.forEach(member => {
+            member.classList.remove('d-none');
+        });
+
+        if (moreBtn) {
+            moreBtn.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Expense Tracker</title>
+    <link rel="stylesheet" href="{% static 'expenses/style.css' %}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="{% url 'dashboard' %}" class="nav-brand">✨ SplitThrift</a>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            {% if user.is_authenticated %}
+            <span style="font-weight: 500; color: #4b5563;">Hi, {{ user.username }}</span>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.8rem;">Log
+                    Out</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" style="text-decoration: none; color: #4b5563; font-weight: 500;">Sign In</a>
+            <a href="{% url 'register' %}" class="btn btn-primary"
+                style="padding: 8px 16px; font-size: 0.8rem; text-decoration: none;">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+        <div class="messages" style="margin-bottom: 20px;">
+            {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script src="{% static 'expenses/script.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

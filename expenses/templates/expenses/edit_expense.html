@@ -1,0 +1,36 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div class="card" style="width: 100%; max-width: 500px;">
+        <h1 style="font-size: 2rem; margin-bottom: 20px;">Edit Expense</h1>
+        <p style="color: #6b7280; margin-bottom: 30px;">Update expense details for {{ expense.member.name }}</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #4b5563;">
+                    {{ field.label }}
+                    {% if field.field.required %}<span style="color: red;">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                <ul style="color: var(--danger-color); font-size: 0.8rem; padding-left: 20px; margin-top: 5px;">
+                    {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <a href="{% url 'member_expenses' expense.member.id %}" class="btn btn-secondary"
+                    style="flex: 1; text-align: center; text-decoration: none;">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Update Expense</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
